@@ -1,5 +1,6 @@
 import io
 import json
+import os
 from unittest.mock import Mock
 from urllib.error import URLError
 
@@ -9,6 +10,13 @@ from htmlbook import install_html_meta_data as metadata
 from htmlbook.install_html_meta_data import install_html_meta_data
 
 
+# MIT quarantines some GitHub-hosted runner addresses, so this live check
+# times out at random on CI. Skip it there until this issue is resolved:
+# https://github.com/RussTedrake/manipulation/issues/633
+@pytest.mark.skipif(
+    os.environ.get("GITHUB_ACTIONS") == "true",
+    reason="MIT blocks some GitHub runner IPs; see https://github.com/RussTedrake/manipulation/issues/633",
+)
 def test_install_html_meta_data_check() -> None:
     assert not install_html_meta_data(check=True)
 
