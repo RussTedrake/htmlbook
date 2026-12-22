@@ -1,6 +1,7 @@
 """Live operational check, enabled by the owning book's chapters.json."""
 
 import json
+import os
 import time
 from pathlib import Path
 from urllib.parse import urlencode
@@ -11,6 +12,13 @@ from htmlbook.http_retry import retry_http
 from htmlbook.notifier_health import check_health
 
 
+# MIT quarantines some GitHub-hosted runner addresses, so this live check
+# times out at random on CI. Skip it there until this issue is resolved:
+# https://github.com/RussTedrake/manipulation/issues/633
+@pytest.mark.skipif(
+    os.environ.get("GITHUB_ACTIONS") == "true",
+    reason="MIT blocks some GitHub runner IPs; see https://github.com/RussTedrake/manipulation/issues/633",
+)
 def test_annotation_notifier_health():
     chapters = Path(__file__).resolve().parent.parent / "chapters.json"
     url = json.loads(chapters.read_text()).get("annotation_notifier_health_url")
